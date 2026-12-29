@@ -223,7 +223,7 @@ function compor(c) {
   const e1 = x => Y + 120 - pico(x, -14, 84, 52) - pico(x, 214, 82, 54) - rug(x, 25, 14); chao(e1, { dep: .57, alb: .33, s: 25, k: 5, f: .045 }); floresta(e1, 120, 0, 24, 3, 6, .54, .2);
   const e2 = x => Y + 133 - pico(x, -20, 96, 50) - pico(x, 222, 84, 44) - 9 * Math.exp(-((x - 92) ** 2) / 1500) - rug(x, 27, 8); chao(e2, { dep: .42, alb: .32, s: 27, k: 4 }); floresta(e2, 190, -1, 20, 5, 10, .38, .17);
   // encosta da vila
-  const g = x => Y + 141 - 11 * Math.exp(-((x - 88) ** 2) / 1900) - rug(x, 26, 4); chao(g, { dep: .27, alb: .52, s: 26, k: 3 });
+  const g = x => Y + 141 - 11 * Math.exp(-((x - 88) ** 2) / 1900) - rug(x, 26, 4) - 7 * Math.sin(x / 17 + 2) * cl((Math.abs(x - 92) - 50) / 60); chao(g, { dep: .27, alb: .52, s: 26, k: 3 });
   for (const [x0, x1, y0, y1] of [[2, 40, 150, 166], [148, 198, 146, 160], [160, 206, 163, 177]]) // leiras e vinha
     for (let x = x0; x < x1; x++) for (let y = y0; y < y1; y++) { const yy = y + 2.5 * Math.sin(x * .06) - (x - x0) * .06, k = (y - y0) % 4; c.p(x + o, yy + Y, k === 0 ? .78 : k === 1 && x % 3 ? .2 : .46 + .14 * hash(x, y), .25, 0, k === 1 ? .3 : .7); }
   for (const [x0, x1, y] of [[0, 46, 168], [146, 200, 162], [34, 150, 150], [22, 150, 161], [0, 210, 187]]) c.muro(x0 <= 0 ? 0 : x0 + o, x1 >= 200 ? c.W : x1 + o, y + Y, .22);

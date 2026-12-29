@@ -15,7 +15,7 @@ p,h1,dl,dd{margin:0;font-weight:400}
 #sente{font-size:20px;margin-top:2px}
 #local,#sente{text-shadow:1px 0 var(--s),-1px 0 var(--s),0 1px var(--s),0 -1px var(--s),1px 1px var(--s),-1px 1px var(--s),1px -1px var(--s),-1px -1px var(--s),0 2px var(--s)}
 #painel{background:var(--t1);padding:12px 18px calc(10px + env(safe-area-inset-bottom));border-top:2px solid var(--t0)}
-dl{display:grid;grid-template-columns:.8fr 1.2fr .95fr 1.05fr;gap:10px}
+dl{display:grid;grid-template-columns:.8fr 1.2fr .9fr;gap:10px}
 dt{color:var(--t9);font-size:17px}dd{font-size:22px;white-space:nowrap}
 #tira{position:relative;margin-top:10px}
 #grafico{display:block;width:100%;height:54px;image-rendering:pixelated}
@@ -29,10 +29,15 @@ dt{color:var(--t9);font-size:17px}dd{font-size:22px;white-space:nowrap}
 #solinfo{flex:1;font-size:18px;color:var(--t9)}
 button{font:inherit;color:var(--t12);background:var(--t3);border:0;min-height:44px;padding:0 14px;cursor:pointer}
 button:disabled{opacity:.45}
+#semana{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin-top:10px}
+#semana button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:74px;padding:6px 0 5px;font-size:17px;line-height:1;background:none}
+#semana button[aria-pressed=true]{background:var(--t3)}
+#semana canvas{width:26px;height:22px;image-rendering:pixelated}
+#semana small{font-size:17px;color:var(--t9)}
 #cor{width:44px;padding:0;background:var(--t9);border:8px solid var(--t3)}
 :focus-visible{outline:3px solid var(--t12);outline-offset:3px}
 #estado{font-size:17px;color:var(--t9);margin-top:6px;min-height:1.3em}
 #hora:focus-visible{outline:0}#hora:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px var(--t12)}#hora:focus-visible::-moz-range-thumb{box-shadow:0 0 0 5px var(--t12)}
 #estado.aviso{color:var(--t12)}
-@media(max-height:640px){#temp{font-size:72px}#grafico{height:36px}#painel{padding-top:8px}}
+@media(max-height:640px){#temp{font-size:72px}#grafico{height:36px}#painel{padding-top:8px}#semana{margin-top:4px}#semana button{min-height:58px;padding:3px 0}#semana small{display:none}}
 @media(max-width:350px){dd{font-size:19px}dt{font-size:16px}#solinfo{font-size:16px}#painel{padding-inline:12px}}

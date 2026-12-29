@@ -34,9 +34,9 @@ final class Desenho {
     int W = cena.getWidth(), H = cena.getHeight(); int[] px = new int[W * H]; cena.getPixels(px, 0, W, 0, 0, W, H);
     for (int i = 0; i < px.length; i++) px[i] = tons[Math.min(tons.length - 1, ((px[i] & 255) + 10) / 20)];
     cena = Bitmap.createBitmap(px, W, H, Bitmap.Config.ARGB_8888);
-    // escala inteira: mostra pelo menos ~112 linhas (da igreja ao rio) e enche sempre o widget
-    int e = Math.max(1, Math.min(h / 112, w / 130)); e = Math.max(e, Math.max((w + W - 1) / W, (h + H - 1) / H));
-    int cw = Math.min(W, (w + e - 1) / e), ch = Math.min(H, (h + e - 1) / e), x0 = Math.max(0, Math.min(W - cw, 116 - cw / 2)), base = Math.min(H, Math.max(ch, 198 + Math.max(0, ch - 130) / 2)), y0 = base - ch;
+    // escala inteira: mostra pelo menos ~150 linhas (do céu por cima da igreja ao rio) e enche sempre o widget
+    int e = Math.max(1, Math.min(h / 150, w / 130)); e = Math.max(e, Math.max((w + W - 1) / W, (h + H - 1) / H));
+    int cw = Math.min(W, (w + e - 1) / e), ch = Math.min(H, (h + e - 1) / e), x0 = Math.max(0, Math.min(W - cw, 156 - cw / 2)), base = Math.min(H, Math.max(ch, 198 + Math.max(0, ch - 130) / 3)), y0 = base - ch;
     Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); Canvas k = new Canvas(b); Path borda = new Path(); borda.addRoundRect(new RectF(0, 0, w, h), 20 * dp, 20 * dp, Path.Direction.CW); k.clipPath(borda);
     Paint liso = new Paint(); liso.setFilterBitmap(false); liso.setAntiAlias(false); k.drawBitmap(cena, new Rect(x0, y0, x0 + cw, y0 + ch), new Rect(0, 0, cw * e, ch * e), liso);
 
