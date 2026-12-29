@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8">
+<title>Tempo na Covilhã</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A previsão do dia na Covilhã, hora a hora, numa vila de serra em pixel art.">
+<meta name="theme-color" content="#04152b">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tempo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/192.png"><link rel="apple-touch-icon" href="icones/180.png">
+<link rel="preload" href="tipos/jersey-15.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head><body>
+<main id="app">
+  <section id="palco" aria-label="Tempo à hora escolhida">
+    <canvas id="cena" aria-hidden="true"></canvas>
+    <div id="leitura">
+      <h1 id="local">Covilhã</h1>
+      <p id="temp">--°</p>
+      <p id="desc">A carregar…</p>
+      <p id="sente"></p>
+    </div>
+  </section>
+  <section id="painel" aria-label="Pormenores e hora">
+    <dl>
+      <div><dt>Chuva</dt><dd id="chuva">--</dd></div>
+      <div><dt>Vento</dt><dd id="vento">--</dd></div>
+      <div><dt>Humidade</dt><dd id="hum">--</dd></div>
+      <div><dt>Mín. / máx.</dt><dd id="mm">--</dd></div>
+    </dl>
+    <div id="tira">
+      <canvas id="grafico" aria-hidden="true"></canvas>
+      <input id="hora" type="range" min="0" max="23" step="1" value="12" aria-label="Hora do dia">
+    </div>
+    <div id="linha"><output id="qual" for="hora">12h</output><span id="solinfo"></span><button id="agora" type="button">Agora</button><button id="cor" type="button"></button></div>
+    <p id="estado" role="status"></p>
+  </section>
+</main>
+<script src="config.js"></script><script src="cena.js"></script><script src="app.js"></script>
+</body></html>
