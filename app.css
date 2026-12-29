@@ -8,10 +8,10 @@ p,h1,dl,dd{margin:0;font-weight:400}
 #app{height:100dvh;max-width:520px;margin:auto;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
 #palco{position:relative;flex:1 1 0;overflow:hidden;min-height:190px}
 #cena{position:absolute;left:0;bottom:0;image-rendering:pixelated}
-#leitura{position:absolute;inset:0 0 auto;padding:calc(14px + env(safe-area-inset-top)) 18px 0;--s:var(--t0);text-shadow:2px 0 var(--s),-2px 0 var(--s),0 2px var(--s),0 -2px var(--s),2px 2px var(--s),-2px 2px var(--s),2px -2px var(--s),-2px -2px var(--s),0 4px var(--s),2px 4px var(--s),-2px 4px var(--s)}
-#local{font-size:24px}
-#temp{font-size:clamp(76px,27vw,116px);line-height:.8;margin:6px 0 8px -3px}
-#desc{font-size:28px;line-height:1.1}
+#leitura{display:flex;align-items:flex-start;gap:16px;position:absolute;inset:0 0 auto;padding:calc(14px + env(safe-area-inset-top)) 18px 0;--s:var(--t0);text-shadow:2px 0 var(--s),-2px 0 var(--s),0 2px var(--s),0 -2px var(--s),2px 2px var(--s),-2px 2px var(--s),2px -2px var(--s),-2px -2px var(--s),0 4px var(--s),2px 4px var(--s),-2px 4px var(--s)}
+#local{font-size:24px;line-height:1}
+#temp{font-size:clamp(76px,27vw,116px);flex:none;line-height:.8;margin:4px 0 8px -3px;white-space:nowrap}
+#desc{font-size:28px;line-height:1;margin-top:4px}
 #sente{font-size:20px;margin-top:2px}
 #local,#sente{text-shadow:1px 0 var(--s),-1px 0 var(--s),0 1px var(--s),0 -1px var(--s),1px 1px var(--s),-1px 1px var(--s),1px -1px var(--s),-1px -1px var(--s),0 2px var(--s)}
 #painel{background:var(--t1);padding:12px 18px calc(10px + env(safe-area-inset-bottom));border-top:2px solid var(--t0)}

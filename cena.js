@@ -127,7 +127,7 @@ class Cena {
   candeeiro(x, y, dep) { for (let j = 0; j < 9; j++) this.p(x, y - j, .1, dep, 0, 0, .5); this.janela(x - 1, y - 11, 3, 2, dep); Object.assign(this.wins[this.wins.length - 1], { on: -.2, off: 99, m: -1, rua: 1 }); }
   muro(x0, x1, y, dep) { for (let x = x0; x < x1; x++) for (let j = 0; j < 4; j++) { const yy = Math.round(y + 1.5 * Math.sin(x * .07)) - j; this.p(x, yy, ((x + (j >> 1) * 2) % 4 === 0 || j === 0 ? .3 : .6) + hash(x, j) * .12, dep, 0, j === 3 ? 1 : 0, 0); } }
 
-  /* S: h, t (s), dt, nascer, por, nuvens, chuva, neve, manto, cume, nevoeiro (0..1), vento (km/h, com sinal), lume, fase, trovoada, calmo, rampa */
+  /* S: h, t (s), dt, nascer, por, nuvens, chuva, neve, manto, cume, nevoeiro (0..1), livre (linhas de céu ocupadas por texto), vento (km/h, com sinal), lume, fase, trovoada, calmo, rampa */
   render(ctx, S) {
     const { W, H, L, hy, dep, alb } = this, t = S.t || 0, h = S.h, nas = S.nascer ?? 7.8, por = S.por ?? 17.2;
     const noon = (nas + por) / 2, half = (por - nas) / 2, u = (h - noon) / half; // -1 nascer … 1 pôr
@@ -136,9 +136,9 @@ class Cena {
     this.desl = (this.desl ?? 40) + (S.dt || 0) * vento; // caminho percorrido pelo vento: nunca salta quando o vento muda
     const cob = Math.max(nu, ch * .95, nv * .85, fg * .6), sombrio = sm(.55, 1, cob);
     const topo = mix(mix(.04, mix(.56, .28, cre * .8), dc), mix(.1, .5 - .14 * ch - .08 * nv, dia), sombrio), hor = mix(mix(.27, mix(.93, .95, cre), dc), mix(.24, .76 - .16 * ch - .1 * nv, dia), sombrio);
-    const alt = Math.min(hy - 26, 86), cx = W / 2, sx = cx + u * W * .39, sy = hy - 6 - elev * alt;
+    const alt = Math.min(hy - 26, 86, Math.max(38, hy - 18 - (S.livre || 0))), cx = W / 2, sx = cx + u * W * .39, sy = hy - 6 - elev * alt;
     const un = ((h - por + 24) % 24) / (24 - 2 * half), mx = cx + (un - .5) * W * .78, my = hy - 6 - Math.sin(un * Math.PI) * alt, lua = 1 - sm(-.12, .12, elev), fase = S.fase ?? .35;
-    const vis = 1 - sm(.5, .85, cob);
+    const vis = 1 - sm(.5, .85, cob), visL = S.semLua ? 0 : vis;
     let raio = 0; if (S.trovoada && !S.calmo) { const q = t % 11; raio = q < .5 ? 1 - q / .5 : 0; }
     // céu
     const i0 = this.ceu, base = new Float32Array(H); for (let y = 0; y < H; y++) base[y] = mix(topo, hor, cl(y / hy) ** 1.35) + raio * .12;
@@ -146,7 +146,7 @@ class Cena {
     const disco = (x0, y0, R, f) => { for (let y = Math.max(0, y0 - R | 0); y < Math.min(H, y0 + R); y++) for (let x = Math.max(0, x0 - R | 0); x < Math.min(W, x0 + R); x++) { const i = y * W + x; if (dep[i] > 1.5) L[i] = f(L[i], x - x0, y - y0, Math.sqrt((x - x0) ** 2 + (y - y0) ** 2)); } };
     if (lua > .05) for (const e of this.estrelas) { const i = e.y * W + e.x; if (dep[i] < 1.5) continue; const b = lua * (1 - sm(.35, .9, cob)) * (S.calmo ? 1 : .72 + .28 * Math.sin(t * 1.6 + e.f)); L[i] += b * (.3 + e.b * .75); if (e.b > .93) for (const k of [-1, 1, -W, W]) if (dep[i + k] > 1.5) L[i + k] += b * .28; }
     if (elev > -.3 && vis > 0) { const f = vis * sm(-.3, .05, elev) * .5, q = 13 + 18 * cre; disco(sx, sy, 80, (v, x, y, d) => { v += f * Math.exp(-d / q); return d < 10.4 ? mix(v, d < 8.6 ? 1.35 : v - .1, vis) : v; }); }
-    if (lua > 0 && vis > 0) { const c = Math.cos(fase * 2 * Math.PI); disco(mx, my, 60, (v, x, y, d) => { v += lua * vis * .24 * Math.exp(-d / 15); if (d >= 8) return v; const l = Math.sqrt(64 - y * y) * c, lit = fase < .5 ? x > l : x < -l; return mix(v, lit ? 1.02 - (noise(x * .45 + 9, y * .45 + 9, 2) > .6 ? .26 : 0) : topo + .09, lua * vis); }); }
+    if (lua > 0 && visL > 0) { const c = Math.cos(fase * 2 * Math.PI); disco(mx, my, 60, (v, x, y, d) => { v += lua * vis * .24 * Math.exp(-d / 15); if (d >= 8) return v; const l = Math.sqrt(64 - y * y) * c, lit = fase < .5 ? x > l : x < -l; return mix(v, lit ? 1.02 - (noise(x * .45 + 9, y * .45 + 9, 2) > .6 ? .26 : 0) : topo + .09, lua * vis); }); }
     const cw = this.cw, cm = this.ch, nt0 = this.nuv, drift = this.desl * .035 + t * .25 + h * 9, lim = mix(.86, .28, Math.min(1, cob) ** .8), corN = mix(.2, 1.02 - .4 * sombrio - .12 * ch, dia), somN = mix(.09, .58 - .24 * sombrio, dia), ld = u < 0 ? -2 : 2;
     if (cob > .02) for (let c = 0; c < 2; c++) {
       const dx = Math.floor(drift * (c ? 1 : .55)) + c * 97, dy = c ? 20 : 61, op = .93 - .3 * sm(.7, 1, cob) * (c ? 0 : 1), l0 = lim + (c ? 0 : .04);
@@ -192,7 +192,7 @@ class Cena {
       const y = i / W | 0, x = i - y * W, a = this.agua[i] + this.oy, dd = y - a, q = noise(x * .11 + w * .25, y * .55 - w * .2, 5), sh = Math.round((q - .5) * onda * (2 + dd * .22));
       const yy = Math.max(0, a - 1 - Math.round(dd * 1.7)), xx = cl(x + sh, 0, W - 1); let j = yy * W + xx; if (this.agua[j]) j = Math.max(0, (this.agua[j] + this.oy - 2)) * W + xx;
       let v = mix(L[j], mix(topo, hor, .6), .34) * .86 - .03; const c = Math.sin(y * 2.1 + q * 7 + w * .9); if (c > .8) v += .14 * (.35 + dia); else if (c < -.86) v -= .07;
-      if (elev > 0 && vis > .2 && Math.abs(x - sx) < 5 + dd * .3 && c > .2) v += .3 * vis * sm(0, .2, elev); if (lua > .4 && vis > .2 && Math.abs(x - mx) < 4 + dd * .25 && c > .3) v += .3 * vis;
+      if (elev > 0 && vis > .2 && Math.abs(x - sx) < 5 + dd * .3 && c > .2) v += .3 * vis * sm(0, .2, elev); if (lua > .4 && visL > .2 && Math.abs(x - mx) < 4 + dd * .25 && c > .3) v += .3 * vis;
       if (ch > 0 && !S.calmo && hash(x >> 1, y, t * 5 | 0) > 1 - .05 * ch) v += .22;
       L[i] = fg > 0 ? mix(v, fl, fg * .5) : v;
     }

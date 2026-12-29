@@ -116,6 +116,7 @@ function medir() {
   if (motor && motor.W === W && motor.H === H) return; 
   motor = new Motor(W, H); tela.width = motor.W; tela.height = motor.H; tela.style.width = motor.W * e / dpr + 'px'; tela.style.height = motor.H * e / dpr + 'px'; sujo = true;
 }
+let livre = 0; new ResizeObserver(() => { livre = $('leitura').offsetHeight; sujo = true; }).observe($('leitura')); // o sol e a lua passam por baixo do texto
 let espera; new ResizeObserver(() => { clearTimeout(espera); espera = setTimeout(() => { medir(); grafico(); }, motor ? 150 : 0); }).observe($('palco'));
 let ant = 0, tempo = 20;
 function quadro(agora) {
@@ -124,7 +125,7 @@ function quadro(agora) {
   if (agora - ant < (muda && !parado ? 32 : 98)) return; const dt = Math.min(.25, (agora - ant) / 1000); ant = agora;
   if (parado && !muda && !sujo) return; sujo = false;
   const f = parado ? 1 : 1 - Math.exp(-dt * 4.5); for (const k in alvo) S[k] = muda && num(alvo[k]) && num(S[k]) && k !== 'fase' ? S[k] + (alvo[k] - S[k]) * f : alvo[k];
-  if (!parado) tempo += dt; motor.render(ctx, { ...S, t: tempo, dt: parado ? 0 : dt, calmo: parado, rampa: tons });
+  if (!parado) tempo += dt; motor.render(ctx, { ...S, t: tempo, dt: parado ? 0 : dt, livre: (livre + tela.clientHeight - $('palco').clientHeight) * motor.H / tela.clientHeight, calmo: parado, rampa: tons });
 }
 
 /* ---------- arranque ---------- */
