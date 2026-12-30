@@ -3,8 +3,13 @@ package io.github.dcunhaaa.tempo;
 import android.app.Activity;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
+import android.content.Intent;
 import android.graphics.Typeface;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.PowerManager;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
@@ -18,10 +23,11 @@ import org.json.JSONArray;
 public class Principal extends Activity {
   private ImageView vista; private TextView nota; private int[] tons; private Typeface letra;
 
-  @Override protected void onCreate(Bundle b) { super.onCreate(b); montar(); renovar(); }
+  @Override protected void onCreate(Bundle b) { super.onCreate(b); }
+  @Override protected void onResume() { super.onResume(); montar(); renovar(); } // ao voltar das definições, os botões já resolvidos desaparecem
 
   private int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
-  private void renovar() { new Thread(() -> { Previsao.pedir(this); runOnUiThread(this::pintar); Widget.desenharTodos(this); }).start(); }
+  private void renovar() { new Thread(() -> { Widget.refrescar(this); runOnUiThread(this::pintar); }).start(); }
   private void pintar() { try { vista.setImageBitmap(Desenho.pintar(this, dp(320), dp(150), System.currentTimeMillis())); } catch (Exception e) { android.util.Log.e("Tempo", "vista", e); } }
 
   private void montar() {
@@ -29,6 +35,10 @@ public class Principal extends Activity {
     LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setPadding(dp(20), dp(32), dp(20), dp(24)); l.setGravity(Gravity.CENTER_HORIZONTAL);
     vista = new ImageView(this); vista.setAdjustViewBounds(true); vista.setContentDescription("Pré-visualização do widget"); l.addView(vista, new LinearLayout.LayoutParams(dp(320), dp(150)));
     l.addView(botao("Pôr no ecrã principal", v -> fixar()), medida(24)); l.addView(botao("Abrir a app do tempo", v -> Abrir.abrir(this)), medida(10));
+    boolean poupa = !getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()), xiaomi = Build.MANUFACTURER.toLowerCase(java.util.Locale.ROOT).matches("xiaomi|redmi|poco");
+    if (poupa || xiaomi) l.addView(texto("Para o widget se atualizar sozinho", 22), medida(24));
+    if (poupa) l.addView(botao("Permitir em segundo plano", v -> ir(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())))), medida(8));
+    if (xiaomi) l.addView(botao("Ativar o início automático", v -> ir(new Intent().setClassName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"))), medida(10));
     l.addView(texto("Cor do widget", 22), medida(24));
     LinearLayout f = new LinearLayout(this);
     try { JSONArray cs = Desenho.cores(this); int atual = Previsao.prefs(this).getInt("cor", 0);
@@ -41,6 +51,9 @@ public class Principal extends Activity {
   private LinearLayout.LayoutParams medida(int topo) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2); p.topMargin = dp(topo); return p; }
   private TextView texto(String s, int t) { TextView v = new TextView(this); v.setText(s); v.setTextSize(t); v.setTypeface(letra); v.setTextColor(tons[10]); return v; }
   private Button botao(String s, View.OnClickListener o) { Button v = new Button(this); v.setText(s); v.setAllCaps(false); v.setTextSize(22); v.setTypeface(letra); v.setTextColor(tons[12]); v.setBackgroundColor(tons[3]); v.setMinHeight(dp(52)); v.setOnClickListener(o); return v; }
+
+  /** Abre um ecrã das definições; se não existir neste telemóvel, abre as informações da app. */
+  private void ir(Intent i) { try { startActivity(i); } catch (Exception e) { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } }
 
   private void fixar() {
     AppWidgetManager g = getSystemService(AppWidgetManager.class);

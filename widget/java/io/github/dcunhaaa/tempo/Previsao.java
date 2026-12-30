@@ -25,10 +25,11 @@ final class Previsao {
   static SharedPreferences prefs(Context c) { return c.getSharedPreferences("tempo", Context.MODE_PRIVATE); }
 
   /** Só para usar fora da thread principal. */
-  static boolean pedir(Context c) {
+  static synchronized boolean pedir(Context c) {
+    long idade = System.currentTimeMillis() - prefs(c).getLong("obtida", 0); if (idade >= 0 && idade < 60_000L) return true; // acabou de ser pedida por outra via
     HttpURLConnection l = null;
     try {
-      l = (HttpURLConnection) new URL(endereco).openConnection(); l.setConnectTimeout(10000); l.setReadTimeout(10000);
+      l = (HttpURLConnection) new URL(endereco).openConnection(); l.setConnectTimeout(4000); l.setReadTimeout(4000);
       if (l.getResponseCode() != 200) return false;
       ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[8192]; int n;
       try (InputStream i = l.getInputStream()) { while ((n = i.read(b)) > 0) o.write(b, 0, n); }
